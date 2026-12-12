@@ -14,6 +14,12 @@ A personal game library with interactive Three.js shelves, a play journal and a 
 
 The live demo needs no account. Changes stay in this browser under the demo site's origin. Use sample data on shared machines. For a private workspace with a persistent database, run your own copy.
 
+## Covers, spines and boxes
+
+Choose **Real art** in the library to switch between the original designs and your own artwork. Open any game or physical case and choose **Artwork** to set its front, spine or box. Images you upload and selections you make stay in that browser, separate from library exports.
+
+For automatic artwork on a private server, follow the [LaunchBox and Steam setup guide](ARTWORK-PROVIDERS.md). Searches use a local title and platform index. You can choose a region, review alternatives and keep the original design for any missing side. The online demo supports local files only.
+
 ## Self-host with Docker
 
 ```sh
@@ -57,4 +63,4 @@ Vite and any static host use browser storage. The Rust server injects a marker i
 
 ## License
 
-MIT © 2026 James Arslan. Third-party dependencies and bundled fonts retain their respective licenses.
+MIT © 2026 James Arslan. Third-party dependencies and bundled fonts retain their respective licenses. Provider artwork belongs to its respective owners and is excluded from this license.

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { ChevronDown, Star, X, EyeOff, Eye, Monitor, Gamepad2 } from 'lucide-react'
 import { paintPoster } from './poster'
 import { clean, type Game, type Status } from './library'
+import { loadArtworkImage, useArtwork } from './art-store'
 export const tones: Record<Status, string> = {
   Playing: '#bafd70',
   Backlog: '#89acff',
@@ -34,7 +35,52 @@ export function tint(g: Game) {
   ]
 }
 export const artURL = './covers.png'
-export function Cover({ g }: { g: Game }) {
+export function ArtImage({
+  url,
+  label = '',
+  className = '',
+  priority = false,
+  onFail,
+}: {
+  url: string
+  label?: string
+  className?: string
+  priority?: boolean
+  onFail?: () => void
+}) {
+  const ref = useRef<HTMLImageElement>(null)
+  const error = useRef(onFail)
+  error.current = onFail
+  useEffect(() => {
+    const img = ref.current!
+    img.dataset.ready = 'false'
+    return loadArtworkImage(
+      img,
+      url,
+      () => {
+        img.dataset.ready = 'true'
+        img.dataset.shape = img.naturalWidth / img.naturalHeight > 0.87 ? 'wide' : 'tall'
+      },
+      () => {
+        img.dataset.ready = 'false'
+        error.current?.()
+      },
+      priority,
+    )
+  }, [url, priority])
+  return <img ref={ref} alt={label} className={'artImage ' + className} />
+}
+function ArtworkOverlay({ g }: { g: Game }) {
+  const viewport = useRef<HTMLSpanElement>(null)
+  const art = useArtwork(g, viewport)
+  return (
+    <span className="artOverlay" ref={viewport}>
+      {art.images.front && <ArtImage url={art.images.front.url} className="realFront" />}
+      {art.preferBox && art.images.box && <ArtImage url={art.images.box.url} className="realBox" />}
+    </span>
+  )
+}
+export function Cover({ g, originalOnly = false }: { g: Game; originalOnly?: boolean }) {
   const poster = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = poster.current
@@ -70,6 +116,7 @@ export function Cover({ g }: { g: Game }) {
     <div className="cover" style={style} aria-hidden="true">
       {idx < 0 &&
         (g.cover ? <img alt="" src={g.cover} /> : <canvas ref={poster} width={384} height={576} />)}
+      {!originalOnly && <ArtworkOverlay g={g} />}
     </div>
   )
 }
@@ -209,6 +256,7 @@ export function Modal({
       className={wide ? 'wide' : ''}
       onCancel={(e) => {
         e.preventDefault()
+        e.stopPropagation()
         close()
       }}
       onClick={(e) => {

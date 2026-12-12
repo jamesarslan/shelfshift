@@ -1,3 +1,4 @@
+mod art;
 mod steam;
 use axum::{
     Router,
@@ -6,7 +7,7 @@ use axum::{
     http::{HeaderMap, StatusCode as Code, header},
     middleware::{self, Next},
     response::{Html, IntoResponse, Response},
-    routing::get,
+    routing::{get, post},
 };
 use base64::{Engine, engine::general_purpose::STANDARD};
 use rusqlite::{Connection, params};
@@ -23,6 +24,7 @@ const LIMIT: usize = 12 * 1024 * 1024;
 
 #[derive(Clone)]
 struct App {
+    art: Arc<art::Art>,
     db: Arc<Mutex<Connection>>,
     page: Arc<String>,
     host: Option<String>,
@@ -143,6 +145,12 @@ fn routes(app: App) -> Router {
         .route("/index.html", get(index))
         .route("/api/state", get(read).put(write))
         .route("/api/steam", get(steam::owned_games))
+        .route("/api/art/providers", get(art::providers))
+        .route(
+            "/api/art/search",
+            post(art::search).layer(DefaultBodyLimit::max(4096)),
+        )
+        .route("/art/{provider}/{file}", get(art::image))
         .fallback_service(ServeDir::new("dist").append_index_html_on_directories(false))
         .layer(DefaultBodyLimit::max(LIMIT))
         .layer(middleware::from_fn_with_state(app.clone(), protect))
@@ -189,6 +197,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all("data")?;
     let db = init(Connection::open(format!("data/{APP}.sqlite3"))?)?;
     let app = App {
+        art: art::Art::new(
+            env::var("ART_LAUNCHBOX").as_deref() == Ok("1"),
+            env::var("ART_STEAM").as_deref() == Ok("1"),
+        )?,
         db,
         page: Arc::new(page),
         host,
@@ -209,8 +221,9 @@ mod tests {
     use super::*;
     use tower::ServiceExt;
 
-    fn test_app() -> App {
+    pub(crate) fn test_app() -> App {
         App {
+            art: art::Art::new(false, false).unwrap(),
             db: init(Connection::open_in_memory().unwrap()).unwrap(),
             page: Arc::new("test".into()),
             auth: None,

@@ -9,6 +9,8 @@ services:
       APP_HOST: "${APP_HOST:-}"
       STEAM_API_KEY: "${STEAM_API_KEY:-}"
       STEAM_ID: "${STEAM_ID:-}"
+      ART_LAUNCHBOX: "${ART_LAUNCHBOX:-0}"
+      ART_STEAM: "${ART_STEAM:-0}"
     volumes:
       - database:/app/data
     restart: unless-stopped

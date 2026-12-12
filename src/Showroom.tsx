@@ -11,6 +11,8 @@ import * as T from 'three'
 import { hours, total, type Game } from './library'
 import { artURL, Badge, Cover, tint } from './ui'
 import { paintPoster } from './poster'
+import { paintSpine } from './spine'
+import { loadArtworkImage, observeArt } from './art-store'
 
 const layouts = [
   ['Carousel', GalleryHorizontalEnd],
@@ -19,62 +21,8 @@ const layouts = [
 ] as const
 type Layout = (typeof layouts)[number][0]
 
-function platformBand(platform: string) {
-  if (platform.startsWith('Xbox')) return ['#177140', platform === 'Xbox 360' ? '360' : 'XBOX']
-  if (platform.startsWith('PlayStation'))
-    return ['#1a52a4', platform.replace('PlayStation ', 'PS').toUpperCase()]
-  if (platform.includes('Nintendo'))
-    return ['#c72f35', platform.replace(/^(New )?Nintendo /, '').toUpperCase()]
-  if (platform === 'PC' || platform === 'Steam Deck')
-    return ['#22526b', platform === 'PC' ? 'PC' : 'DECK']
-  return ['#6c4673', platform.toUpperCase().slice(0, 7)]
-}
-
 function makeSpine(g: Game, index: number) {
-  return canvasTexture(112, 768, (c) => {
-    const [band, tag] = platformBand(g.platform)
-    const hue = tint(g)
-    const light = index % 4 === 2 || index % 5 === 1
-    const ink = light ? '#18191d' : '#fff9ec'
-    c.fillStyle = hue
-    c.fillRect(0, 0, 112, 768)
-    c.fillStyle = light ? '#fffae5c4' : '#050612af'
-    c.fillRect(0, 0, 112, 768)
-    c.fillStyle = band
-    c.fillRect(0, 0, 112, 85)
-    c.fillStyle = '#fff'
-    c.font = '900 33px Arial'
-    c.textAlign = 'center'
-    c.fillText(tag, 56, 55, 89)
-    c.fillRect(9, 83, 94, 2)
-    c.fillStyle = ink
-    c.save()
-    c.translate(56, 389)
-    c.rotate(Math.PI / 2)
-    const title = g.title.toUpperCase()
-    const long = title.length > 24
-    c.font = long ? 'bold 36px Arial' : 'bold 52px Arial'
-    c.textBaseline = 'middle'
-    if (long) {
-      const gap = title.lastIndexOf(' ', Math.ceil(title.length * 0.57))
-      const split = gap > title.length * 0.32 ? gap : Math.ceil(title.length / 2)
-      c.fillText(title.slice(0, split), 0, -20, 547)
-      c.fillText(title.slice(split).trim(), 0, 20, 547)
-    } else c.fillText(title, 0, 0, 547)
-    c.restore()
-    c.font = 'bold 28px monospace'
-    c.fillText(String(index + 1).padStart(3, '0'), 56, 738, 78)
-    c.fillStyle = hue
-    c.fillRect(25, 688, 62, 7)
-    const sheen = c.createLinearGradient(0, 0, 112, 0)
-    sheen.addColorStop(0, '#0009')
-    sheen.addColorStop(0.05, '#fff5')
-    sheen.addColorStop(0.19, '#fff0')
-    sheen.addColorStop(0.85, '#0000')
-    sheen.addColorStop(0.99, '#0007')
-    c.fillStyle = sheen
-    c.fillRect(0, 0, 112, 768)
-  })
+  return canvasTexture(112, 768, (c) => paintSpine(c, g, index))
 }
 
 function canvasTexture(w: number, h: number, paint: (c: CanvasRenderingContext2D) => void) {
@@ -110,6 +58,27 @@ function makeCover(g: Game, art: HTMLImageElement) {
     c.fillStyle = shine
     c.fillRect(0, 0, 384, 576)
   })
+}
+function artTexture(img: HTMLImageElement, edge: boolean) {
+  const width = edge ? 112 : 512,
+    height = 768
+  const texture = canvasTexture(width, height, (c) => {
+    c.fillStyle = '#191b20'
+    c.fillRect(0, 0, width, height)
+    if (edge && img.naturalWidth > img.naturalHeight) {
+      c.translate(width, 0)
+      c.rotate(Math.PI / 2)
+      c.drawImage(img, 0, 0, height, width)
+    } else if (!edge && img.naturalWidth / img.naturalHeight > 0.87) {
+      const h = (width * img.naturalHeight) / img.naturalWidth
+      c.drawImage(img, 0, (height - h) / 2, width, h)
+    } else c.drawImage(img, 0, 0, width, height)
+  })
+  if (edge) {
+    texture.minFilter = T.LinearFilter
+    texture.generateMipmaps = false
+  }
+  return texture
 }
 
 function setup(
@@ -259,12 +228,15 @@ function setup(
       spine: T.MeshBasicMaterial
       body: T.MeshStandardMaterial
       shade: T.MeshBasicMaterial
+      disposeArt: () => void
+      showFront: () => void
     }
   >()
   let destroyed = false
   const clear = (i: number) => {
     const o = objects.get(i)!
     scene.remove(o.root)
+    o.disposeArt()
     o.cover.map?.dispose()
     o.spine.map?.dispose()
     o.cover.dispose()
@@ -321,14 +293,74 @@ function setup(
     sleeve.position.set(0, 1.285, depth / 2 + 0.001)
     root.add(sleeve)
     root.traverse((n) => (n.userData.index = i))
-    objects.set(i, { root, cover, body, shade, spine })
+    const originalSpine = spine.map
+    let originalFront: T.Texture | null = null
+    // Keep originals available if the network fails or the user switches
+    // artwork off. A spine-out case only downloads its front as it approaches.
+    let frontUrl = '',
+      spineUrl = '',
+      wantFront = '',
+      frontVisible = !spines
+    let cancelFront = () => {},
+      cancelSpine = () => {}
+    function replace(edge: boolean, url: string) {
+      if (url === (edge ? spineUrl : frontUrl)) return
+      const material = edge ? spine : cover
+      const base = edge ? originalSpine : originalFront
+      if (edge) {
+        cancelSpine()
+        spineUrl = url
+      } else {
+        cancelFront()
+        frontUrl = url
+      }
+      if (material.map !== base) material.map?.dispose()
+      material.map = base
+      material.needsUpdate = true
+      render()
+      if (!url) return
+      const medium = new Image()
+      const cancel = loadArtworkImage(
+        medium,
+        url,
+        () => {
+          if (destroyed || objects.get(i)?.root !== root) return
+          material.map = artTexture(medium, edge)
+          material.needsUpdate = true
+          render()
+        },
+        () => {},
+        i === index.current,
+      )
+      if (edge) cancelSpine = cancel
+      else cancelFront = cancel
+    }
+    const showFront = () => {
+      if (frontVisible) return
+      frontVisible = true
+      replace(false, wantFront)
+    }
+    const stop = observeArt(g, (art) => {
+      wantFront = art.images.front?.url || ''
+      if (frontVisible) replace(false, wantFront)
+      replace(true, art.images.spine?.url || '')
+    })
+    const disposeArt = () => {
+      stop()
+      cancelFront()
+      cancelSpine()
+      if (cover.map !== originalFront) originalFront?.dispose()
+      if (spine.map !== originalSpine) originalSpine?.dispose()
+    }
+    objects.set(i, { root, cover, body, shade, spine, disposeArt, showFront })
     const img = g.cover.startsWith('art:') ? atlas : new Image()
     const paint = () => {
       if (destroyed || objects.get(i)?.root !== root) return
       cover.color.set('#fff')
-      cover.map = makeCover(g, img)
-      cover.map.minFilter = T.LinearFilter
-      cover.map.generateMipmaps = false
+      originalFront = makeCover(g, img)
+      originalFront.minFilter = T.LinearFilter
+      originalFront.generateMipmaps = false
+      if (!cover.map) cover.map = originalFront
       cover.needsUpdate = true
       render()
     }
@@ -398,6 +430,7 @@ function setup(
         o.root.rotation.y = -col * 0.075 + weight * (tilt + 0.17)
         o.cover.color.setScalar(0.71 + 0.29 * weight)
       } else if (spines) {
+        if (Math.abs(d) < 1.15) o.showFront()
         const slide = T.MathUtils.smoothstep(focus, 0, 0.58)
         const turn = T.MathUtils.smoothstep(focus, 0.32, 1)
         const focused = Math.abs(d) < 0.001

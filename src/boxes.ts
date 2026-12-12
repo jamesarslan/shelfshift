@@ -1,10 +1,11 @@
 import { clean, type PhysicalBox, type Game } from './library'
+import { artKey } from './artwork'
 export type CaseGroup = {
   key: string
   box: PhysicalBox
   games: Game[]
   implicit: boolean
-  display: Game
+  display: Game & { caseArtKey?: string }
 }
 export const gameCount = (count: number) => count + ' ' + (count === 1 ? 'game' : 'games')
 
@@ -30,7 +31,14 @@ export function cases(games: Game[]): CaseGroup[] {
           box,
           games: [game],
           implicit,
-          display: { ...game, id: key, title: box.title, platform: box.platform },
+          display: {
+            ...game,
+            id: key,
+            title: box.title,
+            platform: box.platform,
+            caseArtKey: implicit ? artKey(game) : key,
+            steamId: undefined,
+          },
         })
     }
   }

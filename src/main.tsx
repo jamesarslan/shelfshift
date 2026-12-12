@@ -44,6 +44,7 @@ import { Details, GameForm } from './Game'
 import { DataTools, Discover, fetchSteam, Friends, Journal, Report } from './Extras'
 import { cases } from './boxes'
 import { CaseBrowser } from './Cases'
+import { ArtworkToggle } from './ArtControls'
 import { hosted, loadState, saveState } from './vault'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/space-grotesk'
@@ -436,19 +437,22 @@ function App({ initial }: { initial: Library }) {
               )}
             </div>
             {(browse || physical) && (
-              <div className="switch">
-                {viewModes.map(([v, Icon]) => (
-                  <button
-                    key={v}
-                    title={v}
-                    aria-label={v}
-                    aria-pressed={mode === v}
-                    onClick={() => setMode(v)}
-                  >
-                    <Icon />
-                    {v === 'Showroom' && <span>3D showroom</span>}
-                  </button>
-                ))}
+              <div className="libraryTools">
+                <ArtworkToggle />
+                <div className="switch">
+                  {viewModes.map(([v, Icon]) => (
+                    <button
+                      key={v}
+                      title={v}
+                      aria-label={v}
+                      aria-pressed={mode === v}
+                      onClick={() => setMode(v)}
+                    >
+                      <Icon />
+                      {v === 'Showroom' && <span>3D showroom</span>}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>

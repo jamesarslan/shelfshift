@@ -1,4 +1,5 @@
 import { chromium, expect } from '@playwright/test'
+import { artworkTests, hostedArtwork } from './artwork.mjs'
 import { preview } from 'vite'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -242,12 +243,15 @@ async function privateInstance() {
   await click('Open Solstice')
   await expect(modal).toContainText('1h played')
   await expect(page.getByRole('status')).toContainText('Checked 1 Steam games')
+  await click('Close dialog')
+  await hostedArtwork({ page, click })
   await page.close()
   console.log('Rust persistence and Steam controls passed.')
 }
 
 try {
   await staticDemo()
+  await artworkTests(setup, server.resolvedUrls.local[0])
   if (process.argv.includes('--rust')) await privateInstance()
   expect(errors).toEqual([])
 } finally {

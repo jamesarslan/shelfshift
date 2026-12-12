@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, type CSSProperties } from 'react'
+import { ArtworkButton } from './ArtControls'
 import { ChevronRight, Package, Pencil, Plus, Trash2 } from 'lucide-react'
 import { clean, id, unique, type Game, type PhysicalBox } from './library'
 import { Badge, Cover, Empty, Modal, Platform, Select, tint } from './ui'
@@ -289,10 +290,13 @@ export function CaseBrowser({
                 {active.box.platform}
               </div>
               <p>{[active.box.edition, active.box.language].filter(Boolean).join(' · ')}</p>
-              <button onClick={() => edit(true)}>
-                <Pencil />
-                Edit case
-              </button>
+              <div className="flex wrap">
+                <ArtworkButton game={active.display} />
+                <button onClick={() => edit(true)}>
+                  <Pencil />
+                  Edit case
+                </button>
+              </div>
             </div>
           </div>
           <div className="sectionHead">

@@ -18,6 +18,19 @@ Designed for a single collector with a mix of PC, handheld, console and physical
 
 Open **3D showroom → Spines** in **My library** or **Physical cases**. Each spine carries the platform color, label, title and its position in the current results. Select a spine to slide the case out and turn it toward you. Select the front cover to view the game or the contents of the case. The **Carousel** and **Bookcase** buttons keep the same selection. Use the jump menu for large shelves. The system’s reduced-motion preference switches the cases immediately.
 
+## Real artwork
+
+The original posters and platform spines are the default. **Real art** beside the view selector opens setup on first use. The settings icon beside the switch always opens **Artwork settings**, even with the switch off. Turning the switch off restores the original designs and preserves your choices.
+
+- **Static demo** supports local uploads. Open a game or physical case, select **Artwork**, then choose **Front**, **Spine** or **Box**. Upload a JPG, PNG or WebP up to 10 MB and 25 megapixels. The first upload enables real art for this browser.
+- **Private server** can offer LaunchBox and Steam artwork. In **Artwork settings**, choose an available database and preferred region, then select **Enable database art**. This opt-in applies to one browser. The server searches its local index and retrieves artwork by provider ID. **Use saved art only** keeps uploads and manually selected matches visible without automatically searching other games.
+- **Front** is the cover in the grid, list, journal and 3D views. **Spine** is the narrow edge seen in the showroom. Horizontal spine scans rotate onto the case. **Box** shows the complete perspective image separately. Enable **Prefer box images in 2D views** to display it where available. Three.js still uses the front and spine independently.
+- **Correct a match** by opening **Artwork → Find a match**. Search a title fragment with LaunchBox, change the platform or region, or choose Steam and enter a PC app ID. Check the source and edition. Apply one side or all available images. **Reset** clears a correction. **Use original** or **Hide box** suppresses an unwanted match for that side.
+
+Automatic search uses exact title and platform matches only. Unmatched games, missing sides and unavailable images keep their original designs. Searches and image loads share a three-request limit. Larger shelves request only visible or nearby items. Database credits and available source links appear in the artwork controls. Artwork belongs to its respective owners.
+
+Preferences and manual matches stay in browser storage. Artwork uploads live in this browser’s IndexedDB and never enter the library backup or a milestone. The separate **Choose original** thumbnail in the game editor travels with the library backup. Before switching browsers, keep your original image files. Use **Artwork settings → Manage saved artwork** to remove uploaded images and manual matches across this browser.
+
 ## Import your own collection
 
 For an existing list, choose **Import → Paste game titles**, put each title on its own line, then select the shared platform and store. You can repeat this for each system. **Add game** accepts free-text platforms, genres and stores. Upload a local cover or let Shelfshift generate a poster from the title.

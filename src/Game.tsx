@@ -21,6 +21,7 @@ import {
   type Status,
 } from './library'
 import { Cover, download, Modal, Platform, Select, Spoiler, Stars } from './ui'
+import { ArtworkButton } from './ArtControls'
 
 async function reduceCover(file: File) {
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024)
@@ -75,9 +76,9 @@ export function GameForm({
       >
         <div className="gameSplit">
           <div className="artTools">
-            <Cover g={g} />
+            <Cover g={g} originalOnly />
             <label className="button file">
-              {waiting ? 'Loading…' : 'Choose cover'}
+              {waiting ? 'Loading…' : 'Choose original'}
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -102,6 +103,10 @@ export function GameForm({
                 Clear artwork
               </button>
             )}
+            <small className="originalHint">
+              Original thumbnails are included in backups. Use Artwork on a saved game for browser-only
+              images.
+            </small>
           </div>
           <div className="twoCol">
             <label className="full">
@@ -396,8 +401,9 @@ export function Details({
   return (
     <Modal title={g.title} close={close} wide>
       <div className="gameSplit">
-        <div className="artTools">
+        <div className="artTools withArtwork">
           <Cover g={g} />
+          <ArtworkButton game={g} />
           <button onClick={edit}>
             <Pencil /> Edit game
           </button>

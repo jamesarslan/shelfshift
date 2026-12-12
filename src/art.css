@@ -1,0 +1,420 @@
+.libraryTools,
+.artToggle,
+.artSides,
+.artHead,
+.provider,
+.artLink {
+  display: flex;
+  align-items: center;
+}
+.libraryTools {
+  gap: 12px;
+  flex-shrink: 0;
+}
+.artToggle {
+  background: #1b1c20;
+  border: 1px solid #303236;
+  padding: 3px;
+  border-radius: 10px;
+}
+.artToggle button {
+  background: transparent;
+  border: 0;
+  height: 33px;
+  padding: 0 8px;
+  gap: 8px;
+  color: #c5c6ce;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.artToggle button:hover {
+  background: #292c30;
+  color: #fff;
+}
+.artToggle button:last-child {
+  padding: 0 8px;
+}
+.artToggle button:last-child svg {
+  width: 16px;
+}
+.artToggle i {
+  display: block;
+  width: 26px;
+  height: 15px;
+  padding: 3px;
+  background: #525660;
+  border-radius: 12px;
+  position: relative;
+}
+.artToggle i:after {
+  content: '';
+  background: #e2e4e6;
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transition: transform 0.18s ease;
+}
+.artToggle [aria-checked='true'] {
+  color: var(--accent);
+}
+.artToggle [aria-checked='true'] i {
+  background: var(--accent);
+}
+.artToggle [aria-checked='true'] i:after {
+  transform: translateX(11px);
+  background: #243715;
+}
+.artOverlay,
+.artOverlay .artImage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.artImage {
+  opacity: 0;
+}
+.artImage[data-ready='true'] {
+  opacity: 1;
+}
+.cover .artImage {
+  object-fit: fill;
+  background: #202125;
+}
+.cover .realFront[data-shape='wide'],
+.cover .realBox {
+  object-fit: contain;
+  background: radial-gradient(ellipse at 50% 40%, #3a3b42, #17171a);
+}
+.cover .realBox {
+  padding: 3%;
+}
+.artHead {
+  gap: 10px;
+  justify-content: space-between;
+}
+.artHead strong {
+  font: 650 17px var(--heading);
+}
+.artHead small {
+  flex-shrink: 0;
+  max-width: 40%;
+  text-align: right;
+}
+.artSides {
+  gap: 6px;
+  margin: 18px 0;
+}
+.artSides button {
+  flex: 1;
+  background: #24262a;
+  padding: 0 8px;
+}
+.artSides button svg:last-child {
+  width: 13px;
+  color: var(--accent);
+}
+.artWorkspace {
+  display: grid;
+  grid-template-columns: 198px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+.artPreview,
+.artMatches .thumb {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #373840, #131417);
+  border: 1px solid #393b42;
+  border-radius: 10px;
+}
+.artPreview {
+  height: 290px;
+  position: relative;
+}
+.artPreview button {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 33px;
+  height: 33px;
+  background: #15161ac9;
+}
+.expandedArt .artImage {
+  display: block;
+  width: 100%;
+  height: 65dvh;
+  object-fit: contain;
+}
+.removeLocal {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.originalHint {
+  font-size: 11px;
+}
+.artPreview .artImage,
+.artMatches .thumb .artImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  max-height: 288px;
+}
+.artPreview > canvas {
+  height: 250px;
+  max-width: 100%;
+  border-radius: 3px;
+}
+.artPreview > .cover {
+  width: 168px;
+  max-width: 88%;
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 15px 25px #0005;
+}
+.artPreview.box .artImage,
+.artPreview.spine .artImage {
+  max-width: 92%;
+  max-height: 250px;
+  filter: drop-shadow(3px 8px 11px #05050681);
+}
+.artPreview.box > div {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.artFacts h3 {
+  margin-bottom: 7px;
+}
+.artFacts > small,
+.artMatches small {
+  display: block;
+  margin: 4px 0 0;
+  line-height: 1.55;
+}
+.artFacts .flex {
+  margin-bottom: 10px;
+  gap: 6px;
+}
+.artFacts p,
+.artSearch p {
+  font-size: 13px;
+}
+.artFacts button,
+.artFacts label.button {
+  height: 36px;
+  font-size: 12px;
+  padding: 0 11px;
+}
+.artFacts .hint {
+  font-size: 12px;
+}
+.artLink {
+  display: inline-flex;
+  gap: 5px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 12px;
+  text-decoration: none;
+  margin-top: 5px;
+}
+a.artLink:hover {
+  text-decoration: underline;
+}
+.artLink svg {
+  width: 12px;
+  height: 12px;
+}
+.artMessage {
+  color: var(--accent);
+}
+.dialogBody > .artSearch:not(.panel) {
+  border-top: 1px solid #393b41;
+  margin-top: 24px;
+  padding-bottom: 0;
+}
+.artSearch form > .flex label {
+  flex: 1;
+}
+.artSearch .searchSettings {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr 1fr;
+  margin-top: 12px;
+}
+.artMatches {
+  max-height: 325px;
+  overflow-y: auto;
+  margin-top: 16px;
+  scrollbar-width: thin;
+}
+.artMatches article {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 15px;
+  padding: 14px 0;
+  border-top: 1px solid #303236;
+}
+.artMatches .thumb {
+  width: 82px;
+  height: 123px;
+}
+.artMatches .thumb .artImage {
+  max-height: 121px;
+}
+.artMatches .flex {
+  margin-top: 8px;
+  gap: 5px;
+}
+.artMatches button {
+  font-size: 12px;
+  height: 30px;
+  padding: 0 9px;
+}
+.provider {
+  margin-top: 15px;
+  gap: 12px;
+  align-items: baseline;
+}
+.provider strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.provider i {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #a5a9b0;
+}
+.provider i.ready {
+  background: var(--accent);
+}
+.provider small,
+.credit {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.sourceSettings .credit {
+  margin-bottom: 0;
+}
+@media (max-width: 1110px) {
+  .artToggle button span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .headline {
+    flex-wrap: wrap;
+  }
+  .libraryTools {
+    gap: 7px;
+  }
+  .artToggle button {
+    padding: 0 5px;
+  }
+}
+@media (max-width: 580px) {
+  .artToggle button {
+    height: 30px;
+    gap: 5px;
+  }
+  .artToggle button:last-child {
+    padding: 0 4px;
+  }
+  .artToggle i {
+    width: 21px;
+    height: 13px;
+  }
+  .artToggle i:after {
+    height: 7px;
+    width: 7px;
+  }
+  .artToggle [aria-checked='true'] i:after {
+    transform: translateX(8px);
+  }
+  .artWorkspace {
+    grid-template-columns: 100px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .artPreview {
+    height: 152px;
+  }
+  .artPreview .artImage,
+  .artPreview.box .artImage,
+  .artPreview.spine .artImage,
+  .artPreview > canvas {
+    max-height: 145px;
+  }
+  .artFacts p {
+    font-size: 12px;
+    margin: 6px 0;
+  }
+  .artFacts h3 {
+    font-size: 17px;
+  }
+  .artFacts > small {
+    font-size: 11px;
+  }
+  .artFacts .flex {
+    margin: 10px 0;
+  }
+  .artSides button {
+    height: 35px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .artSearch .searchSettings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .artSearch .searchSettings label:first-child {
+    grid-column: 1/-1;
+  }
+  .artTools.withArtwork {
+    grid-template-rows: 1fr auto auto auto 1fr;
+  }
+  .artTools.withArtwork > button:last-child {
+    grid-row: 4;
+  }
+  .artTools.withArtwork > dialog {
+    grid-row: auto;
+  }
+  .artTools .originalHint {
+    display: none;
+  }
+}
+@media (max-width: 385px) {
+  .artSides button svg {
+    display: none;
+  }
+  .headline .libraryTools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .artToggle button span {
+    display: inline;
+  }
+  .artWorkspace {
+    grid-template-columns: 83px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .artPreview {
+    height: 125px;
+  }
+  .artPreview .artImage,
+  .artPreview.box .artImage,
+  .artPreview.spine .artImage,
+  .artPreview > canvas {
+    max-height: 120px;
+  }
+}
