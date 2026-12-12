@@ -14,6 +14,10 @@ Designed for a single collector with a mix of PC, handheld, console and physical
 6. Try **Pick for me**. Choose a mood, platform and time to finish. Use **Next pick** to browse the remaining matches.
 7. For your own collection, open **Import** and choose **Remove sample games**. This removes the twelve fictional games and their entries, including any edits you made to those samples. You can keep or rename the empty shelves.
 
+### Browse by spine
+
+Open **3D showroom → Spines** in **My library** or **Physical cases**. Each spine carries the platform color, label, title and its position in the current results. Select a spine to slide the case out and turn it toward you. Select the front cover to view the game or the contents of the case. The **Carousel** and **Bookcase** buttons keep the same selection. Use the jump menu for large shelves. The system’s reduced-motion preference switches the cases immediately.
+
 ## Import your own collection
 
 For an existing list, choose **Import → Paste game titles**, put each title on its own line, then select the shared platform and store. You can repeat this for each system. **Add game** accepts free-text platforms, genres and stores. Upload a local cover or let Shelfshift generate a poster from the title.

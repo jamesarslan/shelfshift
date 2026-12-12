@@ -796,9 +796,16 @@ main {
   position: absolute;
   top: 10px;
   right: 13px;
+  display: flex;
+  gap: 4px;
+}
+.view3d button {
   font-size: 12px;
   height: 31px;
   padding: 0 10px;
+}
+.direction span {
+  margin-left: -5px;
 }
 .jump {
   position: absolute;
@@ -807,7 +814,7 @@ main {
   display: flex;
   align-items: center;
   gap: 9px;
-  width: min(390px, calc(100% - 150px));
+  width: min(390px, calc(100% - 376px));
   font-size: 12px;
   white-space: nowrap;
 }
@@ -820,13 +827,43 @@ main {
   height: 31px;
   padding: 0 6px;
 }
-@media (max-width: 620px) {
+@media (max-width: 810px) {
   .jump {
     font-size: 0;
     gap: 0;
+    width: min(340px, calc(100% - 228px));
+  }
+  .view3d button[aria-pressed='false'] span,
+  .direction span {
+    display: none;
+  }
+  .view3d button {
+    padding: 0 7px;
+    gap: 4px;
   }
 }
-.stage.rack {
+@media (max-width: 620px) {
+  .view3d button[aria-pressed='false'] span {
+    display: inline;
+  }
+  .view3d svg {
+    display: none;
+  }
+  .view3d button {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+  .jump {
+    width: calc(100% - 230px);
+  }
+}
+@media (max-width: 370px) {
+  .direction svg {
+    display: none;
+  }
+}
+.stage.rack,
+.stage.spines {
   margin-top: 42px;
 }
 .stage.rack canvas {

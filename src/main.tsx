@@ -165,8 +165,12 @@ function ShelfForm({
 
 function App({ initial }: { initial: Library }) {
   const [data, setData] = useState(initial)
-  const [page, setPage] = useState<Page>('My library')
-  const [mode, setMode] = useState<Mode>('Grid')
+  const [page, setPage] = useState<Page>(
+    location.hash === '#cases-spines' ? 'Physical cases' : 'My library',
+  )
+  const [mode, setMode] = useState<Mode>(
+    ['#spines', '#cases-spines'].includes(location.hash) ? 'Showroom' : 'Grid',
+  )
   const [shelf, setShelf] = useState('')
   const [editing, setEditing] = useState('')
   const [selected, pick] = useState('')

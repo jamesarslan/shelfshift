@@ -31,6 +31,12 @@ async function staticDemo() {
   await expect(page.locator('.controls')).toContainText('Redline')
   await click('Bookcase')
   await expect(page.locator('.stage.rack canvas')).toBeVisible()
+  await click('Spines')
+  await expect(page.locator('.stage.spines canvas')).toBeVisible()
+  await click('Next game')
+  await expect(page.locator('.controls')).toContainText('Runekeep')
+  await click('Carousel')
+  await expect(page.locator('.controls')).toContainText('Runekeep')
   await click('Grid')
   const first = page.getByRole('button', { name: 'Open Afterglow' })
   await first.dragTo(page.getByRole('button', { name: 'Open Redline' }))
@@ -134,13 +140,11 @@ async function staticDemo() {
     ],
   }))
   await click('Import games')
-  await modal
-    .locator('input[accept=".csv,.json"]')
-    .setInputFiles({
-      name: 'large.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(sample)),
-    })
+  await modal.locator('input[accept=".csv,.json"]').setInputFiles({
+    name: 'large.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(sample)),
+  })
   await click('Confirm')
   await expect(page.locator('.count')).toHaveText('500')
   await expect(page.locator('.game')).toHaveCount(60)
@@ -160,6 +164,19 @@ async function staticDemo() {
   await click('Bookcase')
   await page.getByLabel('Jump to case').selectOption('99')
   await expect(page.locator('.controls')).toContainText('Pack 99')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await click('Spines')
+  await click('Next case')
+  await expect(page.locator('.controls')).toContainText('Pack 0')
+  await page.getByLabel('Jump to case').selectOption('87')
+  await expect(page.locator('.controls')).toContainText('Pack 87')
+  await page.setViewportSize({ width: 375, height: 812 })
+  const stage = page.locator('.stage.spines canvas')
+  await expect(stage).toBeVisible()
+  await stage.click()
+  await expect(modal).toContainText('Pack 87')
+  await click('Close dialog')
+  await page.setViewportSize({ width: 1440, height: 940 })
   await click('Grid')
   await page.getByLabel('Case platform').selectOption('Retro')
   await expect(page.locator('.game')).toHaveCount(50)

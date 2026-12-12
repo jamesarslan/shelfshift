@@ -21,6 +21,7 @@ import {
 } from './library'
 import { Badge, Cover, download, Empty, Modal, Select, Spoiler, Stars } from './ui'
 import { hosted } from './vault'
+import { fromCatalog, previewCatalog } from './catalog'
 
 type Inspect = { data: Library; open: (g: Game) => void }
 type Close = { close: () => void }
@@ -288,7 +289,10 @@ export async function fetchSteam() {
   return fromSteam(await r.json())
 }
 type Proposal =
-  { kind: 'merge'; games: Game[] } | { kind: 'restore'; data: Library } | { kind: 'clear' }
+  | { kind: 'merge'; games: Game[] }
+  | { kind: 'restore'; data: Library }
+  | { kind: 'clear' }
+  | { kind: 'catalog'; games: Game[]; copies: number }
 export function DataTools({
   data,
   update,
@@ -310,13 +314,21 @@ export function DataTools({
   const [waiting, busy] = useState(false)
   const [error, warn] = useState('')
   const preview = proposal?.kind === 'merge' ? merge(data.games, proposal.games) : null
+  const catalog = proposal?.kind === 'catalog' ? previewCatalog(data.games, proposal.games) : null
   const demo = data.games.filter((g) => g.demo).length
-  async function inspect(file: File) {
+  async function inspect(files: File[]) {
     busy(true)
     propose(null)
     set('')
     warn('')
     try {
+      if (files.length === 2 && files.every((file) => /\.csv$/i.test(file.name))) {
+        const [left, right] = await Promise.all(files.map(readFile))
+        propose({ kind: 'catalog', ...fromCatalog(left, right) })
+        return
+      }
+      if (files.length !== 1) throw Error('Choose a single file or a pair of linked CSV files.')
+      const file = files[0]
       const text = await readFile(file)
       if (/\.csv$/i.test(file.name)) propose({ kind: 'merge', games: fromCSV(text) })
       else {
@@ -340,25 +352,29 @@ export function DataTools({
       {proposal ? (
         <section className="panel">
           <h3>
-            {proposal.kind === 'merge'
-              ? 'Import games'
-              : proposal.kind === 'clear'
-                ? 'Remove sample games?'
-                : 'Replace library?'}
+            {proposal.kind === 'catalog'
+              ? 'Import catalog and cases'
+              : proposal.kind === 'merge'
+                ? 'Import games'
+                : proposal.kind === 'clear'
+                  ? 'Remove sample games?'
+                  : 'Replace library?'}
           </h3>
           <p>
-            {proposal.kind === 'merge'
-              ? preview!.added +
-                ' new games, ' +
-                preview!.updated +
-                ' Steam updates. Matching CSV rows are skipped.'
-              : proposal.kind === 'clear'
-                ? 'Remove ' +
-                  demo +
-                  ' sample games, including edits and session logs on these games. Your own games stay.'
-                : 'This backup has ' +
-                  proposal.data.games.length +
-                  ' games. Restoring replaces your entire collection, profile and feed.'}
+            {proposal.kind === 'catalog'
+              ? `Found ${proposal.games.length} games and ${proposal.copies} physical copies. This adds ${catalog!.added} games and ${catalog!.boxes} cases. Existing game IDs keep their current details and play history.`
+              : proposal.kind === 'merge'
+                ? preview!.added +
+                  ' new games, ' +
+                  preview!.updated +
+                  ' Steam updates. Matching CSV rows are skipped.'
+                : proposal.kind === 'clear'
+                  ? 'Remove ' +
+                    demo +
+                    ' sample games, including edits and session logs on these games. Your own games stay.'
+                  : 'This backup has ' +
+                    proposal.data.games.length +
+                    ' games. Restoring replaces your entire collection, profile and feed.'}
           </p>
           <div className="actions">
             <button onClick={() => propose(null)}>Cancel</button>
@@ -366,17 +382,23 @@ export function DataTools({
               className="primary"
               onClick={() => {
                 update(
-                  proposal.kind === 'merge'
+                  proposal.kind === 'catalog'
                     ? {
                         ...data,
-                        games: [
-                          ...preview!.games.slice(data.games.length),
-                          ...preview!.games.slice(0, data.games.length),
-                        ],
+                        games: catalog!.games,
+                        lists: unique([...data.lists, ...catalog!.games.flatMap((g) => g.lists)]),
                       }
-                    : proposal.kind === 'restore'
-                      ? { ...proposal.data, autoSync: false }
-                      : { ...data, games: data.games.filter((g) => !g.demo) },
+                    : proposal.kind === 'merge'
+                      ? {
+                          ...data,
+                          games: [
+                            ...preview!.games.slice(data.games.length),
+                            ...preview!.games.slice(0, data.games.length),
+                          ],
+                        }
+                      : proposal.kind === 'restore'
+                        ? { ...proposal.data, autoSync: false }
+                        : { ...data, games: data.games.filter((g) => !g.demo) },
                 )
                 close()
               }}
@@ -397,11 +419,12 @@ export function DataTools({
                 <input
                   type="file"
                   accept=".csv,.json"
+                  multiple
                   disabled={waiting || syncing}
                   onChange={(e) => {
-                    const file = e.target.files?.[0]
+                    const files = Array.from(e.target.files || [])
                     e.target.value = ''
-                    if (file) void inspect(file)
+                    if (files.length) void inspect(files)
                   }}
                 />
               </label>
@@ -457,6 +480,11 @@ export function DataTools({
             </details>
             <details>
               <summary>CSV format</summary>
+              <p>
+                For a linked catalog, select both CSVs together. Games need ID, Game / content, Platform
+                and Source IDs. Cases need ID, Box title, Platform and Quantity. Separate multiple
+                source IDs with a pipe (|).
+              </p>
               <p>Only title is required. Hours and estimate are in hours. Ratings run from 0 to 5.</p>
               <code>
                 title,platform,store,status,owned,genre,mood,hours,estimate,rating

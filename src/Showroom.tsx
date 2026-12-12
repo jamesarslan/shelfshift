@@ -1,9 +1,81 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Rotate3D, LibraryBig, GalleryHorizontalEnd } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Rotate3D,
+  LibraryBig,
+  GalleryHorizontalEnd,
+  AlignHorizontalDistributeCenter,
+} from 'lucide-react'
 import * as T from 'three'
 import { hours, total, type Game } from './library'
 import { artURL, Badge, Cover, tint } from './ui'
 import { paintPoster } from './poster'
+
+const layouts = [
+  ['Carousel', GalleryHorizontalEnd],
+  ['Bookcase', LibraryBig],
+  ['Spines', AlignHorizontalDistributeCenter],
+] as const
+type Layout = (typeof layouts)[number][0]
+
+function platformBand(platform: string) {
+  if (platform.startsWith('Xbox')) return ['#177140', platform === 'Xbox 360' ? '360' : 'XBOX']
+  if (platform.startsWith('PlayStation'))
+    return ['#1a52a4', platform.replace('PlayStation ', 'PS').toUpperCase()]
+  if (platform.includes('Nintendo'))
+    return ['#c72f35', platform.replace(/^(New )?Nintendo /, '').toUpperCase()]
+  if (platform === 'PC' || platform === 'Steam Deck')
+    return ['#22526b', platform === 'PC' ? 'PC' : 'DECK']
+  return ['#6c4673', platform.toUpperCase().slice(0, 7)]
+}
+
+function makeSpine(g: Game, index: number) {
+  return canvasTexture(112, 768, (c) => {
+    const [band, tag] = platformBand(g.platform)
+    const hue = tint(g)
+    const light = index % 4 === 2 || index % 5 === 1
+    const ink = light ? '#18191d' : '#fff9ec'
+    c.fillStyle = hue
+    c.fillRect(0, 0, 112, 768)
+    c.fillStyle = light ? '#fffae5c4' : '#050612af'
+    c.fillRect(0, 0, 112, 768)
+    c.fillStyle = band
+    c.fillRect(0, 0, 112, 85)
+    c.fillStyle = '#fff'
+    c.font = '900 33px Arial'
+    c.textAlign = 'center'
+    c.fillText(tag, 56, 55, 89)
+    c.fillRect(9, 83, 94, 2)
+    c.fillStyle = ink
+    c.save()
+    c.translate(56, 389)
+    c.rotate(Math.PI / 2)
+    const title = g.title.toUpperCase()
+    const long = title.length > 24
+    c.font = long ? 'bold 36px Arial' : 'bold 52px Arial'
+    c.textBaseline = 'middle'
+    if (long) {
+      const gap = title.lastIndexOf(' ', Math.ceil(title.length * 0.57))
+      const split = gap > title.length * 0.32 ? gap : Math.ceil(title.length / 2)
+      c.fillText(title.slice(0, split), 0, -20, 547)
+      c.fillText(title.slice(split).trim(), 0, 20, 547)
+    } else c.fillText(title, 0, 0, 547)
+    c.restore()
+    c.font = 'bold 28px monospace'
+    c.fillText(String(index + 1).padStart(3, '0'), 56, 738, 78)
+    c.fillStyle = hue
+    c.fillRect(25, 688, 62, 7)
+    const sheen = c.createLinearGradient(0, 0, 112, 0)
+    sheen.addColorStop(0, '#0009')
+    sheen.addColorStop(0.05, '#fff5')
+    sheen.addColorStop(0.19, '#fff0')
+    sheen.addColorStop(0.85, '#0000')
+    sheen.addColorStop(0.99, '#0007')
+    c.fillStyle = sheen
+    c.fillRect(0, 0, 112, 768)
+  })
+}
 
 function canvasTexture(w: number, h: number, paint: (c: CanvasRenderingContext2D) => void) {
   const el = document.createElement('canvas')
@@ -46,8 +118,10 @@ function setup(
   index: { current: number },
   select: (i: number) => void,
   open: (g: Game) => void,
-  bookcase: boolean,
+  layout: Layout,
 ) {
+  const bookcase = layout === 'Bookcase',
+    spines = layout === 'Spines'
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   const canvas = renderer.domElement
@@ -65,6 +139,9 @@ function setup(
       camera.position.set(0, 3.55, Math.max(6.6, width / camera.aspect) / 0.649 + 1.15)
       camera.lookAt(0, 2.94, 0)
       rack.scale.x = width
+    } else if (spines) {
+      camera.position.set(0, 2.1, Math.max(6.32, 4.7 / camera.aspect))
+      camera.lookAt(0, 1.26, 0)
     } else {
       camera.position.set(0, 2.1, Math.max(5.8, 3.8 / camera.aspect))
       camera.lookAt(0, 1.23, 0)
@@ -108,7 +185,7 @@ function setup(
   const lip = new T.Mesh(box, new T.MeshBasicMaterial({ color: '#adf95c' }))
   lip.scale.set(40, 0.012, 0.02)
   lip.position.set(0, -0.055, 1.2)
-  // Backlit panels and satin-finished rails sit behind the same cases in both views.
+  // Backlit panels and satin-finished rails sit behind the cases.
   const panelTexture = canvasTexture(512, 256, (c) => {
     const grad = c.createLinearGradient(0, 0, 0, 256)
     grad.addColorStop(0, '#f8e6bf')
@@ -153,6 +230,13 @@ function setup(
       if (y < 6.2) plank(back, 0, y + 1.55, -1.43, 1, 3.1, 0.01)
     }
     for (const x of [-0.492, 0.492]) plank(floor.material, x, 3, -0.24, 0.016, 6.4, 2.2)
+  } else if (spines) {
+    scene.add(floor)
+    plank(back, 0, 1.74, -2.14, 16, 3.54, 0.02)
+    plank(metal, 0, -0.013, 1.2, 40, 0.024, 0.02)
+    plank(led, 0, -0.175, 1.19, 40, 0.015, 0.04)
+    plank(floor.material, 0, 3.37, -1.02, 40, 0.21, 2.42)
+    plank(led, 0, 3.252, -1.71, 40, 0.034, 0.35)
   } else {
     scene.add(floor, lip)
     plank(metal, 0, -0.01, 1.2, 40, 0.016, 0.02)
@@ -194,26 +278,33 @@ function setup(
     const root = new T.Group()
     const body = new T.MeshStandardMaterial({ color: '#292a2b', metalness: 0.28, roughness: 0.32 })
     const shell = new T.Mesh(box, body)
-    shell.scale.set(1.71, 2.57, 0.23)
+    const depth = spines ? 0.367 : 0.23
+    shell.scale.set(1.71, 2.57, depth)
     shell.position.y = 1.285
     root.add(shell)
     scene.add(root)
     const spine = new T.MeshBasicMaterial({
-      map: canvasTexture(64, 576, (c) => {
-        c.fillStyle = '#16171a'
-        c.fillRect(0, 0, 64, 576)
-        c.fillStyle = tint(g)
-        c.fillRect(0, 0, 64, 56)
-        c.translate(21, 80)
-        c.rotate(Math.PI / 2)
-        c.fillStyle = '#fff'
-        c.font = 'bold 34px sans-serif'
-        c.fillText(g.title.toUpperCase(), 0, 0, 438)
-      }),
+      map: spines
+        ? makeSpine(g, i)
+        : canvasTexture(64, 576, (c) => {
+            c.fillStyle = '#16171a'
+            c.fillRect(0, 0, 64, 576)
+            c.fillStyle = tint(g)
+            c.fillRect(0, 0, 64, 56)
+            c.translate(21, 80)
+            c.rotate(Math.PI / 2)
+            c.fillStyle = '#fff'
+            c.font = 'bold 34px sans-serif'
+            c.fillText(g.title.toUpperCase(), 0, 0, 438)
+          }),
     })
+    if (spines && spine.map) {
+      spine.map.minFilter = T.LinearFilter
+      spine.map.generateMipmaps = false
+    }
     for (const dir of [-1, 1]) {
       const edge = new T.Mesh(plane, spine)
-      edge.scale.set(0.222, 2.53, 1)
+      edge.scale.set(depth - 0.008, 2.53, 1)
       edge.rotation.y = (dir * Math.PI) / 2
       edge.position.set(dir * 0.856, 1.285, 0)
       root.add(edge)
@@ -227,7 +318,7 @@ function setup(
     const cover = new T.MeshBasicMaterial({ color: tint(g) })
     const sleeve = new T.Mesh(plane, cover)
     sleeve.scale.set(1.675, 2.53, 1)
-    sleeve.position.set(0, 1.285, 0.116)
+    sleeve.position.set(0, 1.285, depth / 2 + 0.001)
     root.add(sleeve)
     root.traverse((n) => (n.userData.index = i))
     objects.set(i, { root, cover, body, shade, spine })
@@ -249,6 +340,7 @@ function setup(
     }
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let focus = spines && !reduced ? 0 : 1
   let pos = index.current,
     frame = 0,
     last = 0,
@@ -266,12 +358,22 @@ function setup(
     const delta = index.current - pos
     const distance = delta - Math.round(delta / len) * len
     // Jump directly to distant games without loading hundreds of intermediate covers.
-    pos = Math.abs(distance) > 5 ? index.current : pos + distance * f
+    if (spines && !reduced) {
+      // Return the previous case, slide the row, then pull the new case clear before turning it.
+      if (Math.abs(distance) > 0.001) {
+        focus = Math.max(0, focus - dt * 4.2)
+        if (!focus) pos = Math.abs(distance) > 5 ? index.current : pos + distance * Math.min(1, dt * 22)
+        if (Math.abs(index.current - pos - Math.round((index.current - pos) / len) * len) < 0.015)
+          pos = index.current
+      } else focus = Math.min(1, focus + dt * 2.95)
+    } else pos = reduced || Math.abs(distance) > 5 ? index.current : pos + distance * f
     tilt += (targetTilt - tilt) * f
     if (Math.abs(distance) < 0.001) pos = index.current
     if (Math.abs(targetTilt - tilt) < 0.001) tilt = targetTilt
     const center = Math.round(pos)
-    const radius = Math.min(8, Math.ceil(camera.aspect * 2) + 1)
+    const radius = spines
+      ? Math.min(20, Math.ceil(camera.aspect * 5.7) + 1)
+      : Math.min(8, Math.ceil(camera.aspect * 2) + 1)
     const visible = new Map<number, number>()
     if (bookcase) {
       const first = Math.floor(index.current / (columns * 2)) * columns * 2
@@ -295,6 +397,18 @@ function setup(
         o.root.position.set(col * 1.95, d >= columns ? 0 : 3.1, weight * 0.6 - 0.13)
         o.root.rotation.y = -col * 0.075 + weight * (tilt + 0.17)
         o.cover.color.setScalar(0.71 + 0.29 * weight)
+      } else if (spines) {
+        const slide = T.MathUtils.smoothstep(focus, 0, 0.58)
+        const turn = T.MathUtils.smoothstep(focus, 0.32, 1)
+        const focused = Math.abs(d) < 0.001
+        const gap = 0.83 * T.MathUtils.smoothstep(focus, 0.15, 0.65)
+        o.root.position.set(
+          d * 0.405 + (focused ? 0 : Math.sign(d) * gap),
+          0,
+          -1.11 + (focused ? slide * 1.82 : 0),
+        )
+        o.root.rotation.y = Math.PI / 2 + (focused ? turn * (0.13 + tilt * 0.55 - Math.PI / 2) : 0)
+        o.cover.color.setScalar(1)
       } else {
         const dist = Math.abs(d)
         const weight = Math.max(0, 1 - dist)
@@ -304,7 +418,7 @@ function setup(
       }
     }
     renderer.render(scene, camera)
-    if (pos !== index.current || tilt !== targetTilt) render()
+    if (pos !== index.current || tilt !== targetTilt || focus !== 1) render()
   }
   let start: number | null = null
   canvas.onpointerdown = (e) => {
@@ -385,7 +499,9 @@ export default function Showroom({
 }) {
   const [current, choose] = useState(0)
   const [fallback, setFallback] = useState(false)
-  const [bookcase, setBookcase] = useState(false)
+  const [layout, setLayout] = useState<Layout>(() =>
+    ['#spines', '#cases-spines'].includes(window.location.hash) ? 'Spines' : 'Carousel',
+  )
   const i = Math.min(games.length - 1, current)
   const index = useRef(i)
   const host = useRef<HTMLDivElement>(null)
@@ -401,7 +517,7 @@ export default function Showroom({
   useEffect(() => {
     if (!host.current || fallback) return
     try {
-      instance.current = setup(host.current, games, index, select, open, bookcase)
+      instance.current = setup(host.current, games, index, select, open, layout)
     } catch {
       setFallback(true)
     }
@@ -409,7 +525,7 @@ export default function Showroom({
       instance.current?.dispose()
       instance.current = null
     }
-  }, [games, fallback, bookcase])
+  }, [games, fallback, layout])
   return (
     <section
       className="showroom"
@@ -424,7 +540,10 @@ export default function Showroom({
         if (e.key === 'ArrowLeft') select(i - 1)
       }}
     >
-      <div className={'stage' + (bookcase ? ' rack' : '')} ref={host}>
+      <div
+        className={'stage' + (layout === 'Bookcase' ? ' rack' : layout === 'Spines' ? ' spines' : '')}
+        ref={host}
+      >
         {fallback && (
           <button className="poster" onClick={() => open(game)}>
             <Cover g={game} />
@@ -449,23 +568,30 @@ export default function Showroom({
       ) : (
         <div className="direction">
           <Rotate3D />
-          {fallback ? 'WebGL unavailable • 2D preview' : 'Swipe or select a case'}
+          {fallback ? (
+            'WebGL unavailable • 2D preview'
+          ) : (
+            <>
+              Swipe<span> or select a case</span>
+            </>
+          )}
         </div>
       )}
       {!fallback && (
-        <button className="view3d" onClick={() => setBookcase(!bookcase)}>
-          {bookcase ? (
-            <>
-              <GalleryHorizontalEnd />
-              Carousel
-            </>
-          ) : (
-            <>
-              <LibraryBig />
-              Bookcase
-            </>
-          )}
-        </button>
+        <div className="view3d" role="group" aria-label="Showroom layout">
+          {layouts.map(([label, Icon]) => (
+            <button
+              key={label}
+              aria-label={label}
+              title={label}
+              aria-pressed={layout === label}
+              onClick={() => setLayout(label)}
+            >
+              <Icon />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
       )}
       <div className="controls">
         <button aria-label={physical ? 'Previous case' : 'Previous game'} onClick={() => select(i - 1)}>

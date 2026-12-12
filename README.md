@@ -6,6 +6,10 @@ A personal game library with interactive Three.js shelves, a play journal and a 
 
 ![Shelfshift running with example data](docs/preview.webp)
 
+[Open the 3D showroom](https://jamesarslan.com/fun/shelfshift/#spines) · [Browse physical cases](https://jamesarslan.com/fun/shelfshift/#cases-spines) · [Import a catalog and case inventory](CATALOG.md)
+
+![Spine-out shelf with the selected game facing forward](docs/spines.webp)
+
 ## Try it
 
 The live demo needs no account. Changes stay in this browser under the demo site's origin. Use sample data on shared machines. For a private workspace with a persistent database, run your own copy.
