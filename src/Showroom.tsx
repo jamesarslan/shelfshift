@@ -13,6 +13,7 @@ import { artURL, Badge, Cover, tint } from './ui'
 import { paintPoster } from './poster'
 import { paintSpine } from './spine'
 import { loadArtworkImage, observeArt } from './art-store'
+import { caseHeightScale } from './artwork'
 
 const layouts = [
   ['Carousel', GalleryHorizontalEnd],
@@ -69,8 +70,8 @@ function artTexture(img: HTMLImageElement, edge: boolean) {
       c.translate(width, 0)
       c.rotate(Math.PI / 2)
       c.drawImage(img, 0, 0, height, width)
-    } else if (!edge && img.naturalWidth / img.naturalHeight > 0.87) {
-      const h = (width * img.naturalHeight) / img.naturalWidth
+    } else if (!edge && img.naturalWidth / img.naturalHeight > 1.15) {
+      const h = (width * img.naturalHeight) / (img.naturalWidth * 0.58)
       c.drawImage(img, 0, (height - h) / 2, width, h)
     } else c.drawImage(img, 0, 0, width, height)
   })
@@ -303,6 +304,10 @@ function setup(
       frontVisible = !spines
     let cancelFront = () => {},
       cancelSpine = () => {}
+    let scannedRatio: number | undefined
+    function resizeCase() {
+      root.scale.y = frontUrl || spineUrl ? caseHeightScale(g.platform, scannedRatio) : 1
+    }
     function replace(edge: boolean, url: string) {
       if (url === (edge ? spineUrl : frontUrl)) return
       const material = edge ? spine : cover
@@ -313,7 +318,9 @@ function setup(
       } else {
         cancelFront()
         frontUrl = url
+        scannedRatio = undefined
       }
+      resizeCase()
       if (material.map !== base) material.map?.dispose()
       material.map = base
       material.needsUpdate = true
@@ -325,6 +332,10 @@ function setup(
         url,
         () => {
           if (destroyed || objects.get(i)?.root !== root) return
+          if (!edge) {
+            scannedRatio = medium.naturalWidth / medium.naturalHeight
+            resizeCase()
+          }
           material.map = artTexture(medium, edge)
           material.needsUpdate = true
           render()

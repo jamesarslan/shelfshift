@@ -155,6 +155,15 @@ export function autoPick(matches: Match[]) {
   return matches.find((m) => m.exact && m.front) || matches.find((m) => m.exact)
 }
 
+// Keep the base of each case on the shelf. The default 1.675 × 2.53 sleeve
+// is tall, while a DS or jewel case is nearly square. Bound unusual uploads.
+export function caseHeightScale(platform: string, ratio?: number) {
+  if (ratio && Number.isFinite(ratio) && ratio > 0) {
+    return Math.max(0.58, Math.min(1.02, 1.675 / (2.53 * ratio)))
+  }
+  return /^(?:(?:new )?nintendo )?(?:3?ds|dsi)$/i.test(platform.trim()) ? 0.73 : 1
+}
+
 export function artKey(g: Game) {
   const key = (g as Game & { caseArtKey?: string }).caseArtKey
   if (key) return key

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   artKey,
   autoPick,
+  caseHeightScale,
   defaults,
   normalizePrefs,
   parseChoices,
@@ -36,6 +37,15 @@ const sample = {
   lists: ['Private shelf'],
 }
 const request = searchBody(sample, defaults)
+
+it('fits real handheld packaging on a shelf without enlarging tall cases', () => {
+  expect(caseHeightScale('Nintendo DS')).toBeCloseTo(0.73)
+  expect(caseHeightScale('New Nintendo 3DS')).toBeCloseTo(0.73)
+  expect(caseHeightScale('PC')).toBe(1)
+  expect(caseHeightScale('DS', 1) * 2.53).toBeCloseTo(1.675)
+  expect(caseHeightScale('Nintendo Switch', 0.58)).toBeLessThanOrEqual(1.02)
+  expect(caseHeightScale('PC', 100)).toBeGreaterThan(0.5)
+})
 
 describe('browser artwork preferences', () => {
   it('requires explicit boolean settings before using a database', () => {

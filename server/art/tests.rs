@@ -83,6 +83,21 @@ fn filters_and_normalizes() {
 }
 
 #[test]
+fn any_region_prefers_complete_sets_without_overriding_explicit_choices() {
+    let db = fixture();
+    db.execute_batch("UPDATE images SET region='Japan' WHERE kind IN ('Box - Spine', 'Box - 3D')")
+        .unwrap();
+    let mut q = query("Sky One", "Switch", "auto");
+    let eu = search::find(Some(&db), &q, false).unwrap();
+    assert_eq!(eu[0].region, "Europe");
+    assert!(eu[0].spine.is_none() && eu[0].r#box.is_none());
+    q.region.clear();
+    let any = search::find(Some(&db), &q, false).unwrap();
+    assert_eq!(any[0].region, "Japan");
+    assert!(any[0].spine.is_some() && any[0].r#box.is_some());
+}
+
+#[test]
 fn aliases_and_ambiguity() {
     for (a, b) in [
         ("Nintendo DS", "DS"),

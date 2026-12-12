@@ -18,9 +18,9 @@ docker compose up -d --build
 docker compose logs -f shelfshift
 ```
 
-1. Open [Shelfshift](http://localhost:8312/) and go to **Artwork**.
-2. Wait for the LaunchBox index to finish. The library remains usable during this step. Enable artwork in your browser and choose the region you prefer.
-3. Try a manual lookup on one game. Check the platform, edition and region. Enable automatic matches if you want to use exact matches throughout your collection.
+1. Open [Shelfshift](http://localhost:8312/) and select **Real art**. The sliders beside it reopen **Artwork settings** at any time.
+2. Wait for the LaunchBox index to finish. The library remains usable during this step. Select **Any region** to favor complete sets of front, spine and box art. Choose a specific region to favor that release when it has a front cover.
+3. Select **Enable database art** for exact matches. For manual choices, open a game or physical case and select **Artwork**. Check the platform, edition and region before saving a match.
 
 Compose binds to loopback. Keep the data directory private. See [private network access](README.md#access-from-another-device) before sharing access with another device.
 

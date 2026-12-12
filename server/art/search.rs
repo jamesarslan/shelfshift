@@ -237,9 +237,12 @@ pub(super) fn find(
             platform(&m.platform) != system,
             m.front.is_none(),
             m.provider == "steam",
-            region_rank(&m.region, &q.region),
+            // Honor a specific edition first. With "Any region", keep the
+            // most complete set together instead of mixing regional scans.
+            !q.region.is_empty() && !m.region.eq_ignore_ascii_case(&q.region),
+            u8::from(m.spine.is_none()) + u8::from(m.r#box.is_none()),
             m.spine.is_none(),
-            m.r#box.is_none(),
+            region_rank(&m.region, &q.region),
         )
     });
     matches.truncate(18);
