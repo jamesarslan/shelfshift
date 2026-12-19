@@ -2,7 +2,7 @@
 
 A personal game library with interactive Three.js shelves, a play journal and a backlog picker.
 
-[Open the live demo](https://jamesarslan.com/fun/shelfshift/) · [Feature guide](FEATURES.md) · [MIT license](LICENSE)
+[Open the live demo](https://jamesarslan.com/fun/shelfshift/) · [Feature guide](FEATURES.md) · [MITNC-1.0 license](LICENSE)
 
 ![Shelfshift running with example data](docs/preview.webp)
 
@@ -63,4 +63,4 @@ Vite and any static host use browser storage. The Rust server injects a marker i
 
 ## License
 
-MIT © 2026 James Arslan. Third-party dependencies and bundled fonts retain their respective licenses. Provider artwork belongs to its respective owners and is excluded from this license.
+MITNC-1.0 © 2026 James Arslan. Third-party dependencies and bundled fonts retain their respective licenses. Provider artwork belongs to its respective owners and is excluded from this license.

@@ -47,7 +47,7 @@ For automatic PC matches, also enable LaunchBox. Its local Steam App ID mappings
 - The server accepts fixed-format identifiers. It checks LaunchBox filenames against the local catalog, uses fixed HTTPS origins, and refuses upstream redirects. It limits each source image to 12 MiB and 28 megapixels. Decoded JPEG or PNG thumbnails fit inside 768 × 1,024 pixels.
 - Three image downloads can run at once. The cache keeps up to 4,096 entries or 256 MiB of image payloads, whichever limit is reached first. SQLite metadata and allocated space are extra. Missing files are cached for ten minutes. A missing image can also mean the provider removed it.
 - Your browser stores artwork preferences, overrides and personal uploads separately from the game journal. A journal backup does not include them. Keep copies of original files.
-- Provider images and metadata are fetched at runtime. The project’s MIT license covers the project code. Artwork rights remain with their respective owners. Use the private features only with material you are entitled to use. Do not redistribute a populated cache or publish a private catalog.
+- Provider images and metadata are fetched at runtime. The project’s MITNC-1.0 license covers the project code. Artwork rights remain with their respective owners. Use the private features only with material you are entitled to use. Do not redistribute a populated cache or publish a private catalog.
 
 ## Refresh, recover or remove cached data
 

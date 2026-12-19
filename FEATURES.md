@@ -93,7 +93,7 @@ The production service stores one versioned JSON document in the SQLite `workspa
 | Shelf           | Unique name referenced by games. The same game may appear on many shelves.                                                                  |
 | Milestone       | A portable snapshot of one player’s shared game and review. Private session logs and cover images stay out of it.                           |
 
-The browser demo uses local storage. Browser quotas vary, and the Rust service caps a write at 12 MiB. A large number of uploaded image covers can reach those limits. Generated posters are drawn from titles and require no image data in the workspace. The free MIT release has no paywall. Optional sponsorships, donations or managed hosting could fund maintenance while leaving all self-hosted features available.
+The browser demo uses local storage. Browser quotas vary, and the Rust service caps a write at 12 MiB. A large number of uploaded image covers can reach those limits. Generated posters are drawn from titles and require no image data in the workspace. The free MITNC-1.0 release has no paywall. Optional sponsorships, donations or managed hosting could fund maintenance while leaving all self-hosted features available.
 
 ## Development checks
 
